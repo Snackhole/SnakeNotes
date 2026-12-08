@@ -32,6 +32,7 @@ from Interface.Dialogs.UpdateDialog import UpdateDialog
 from Interface.Dialogs.FindFilesAndImagesNotLinkedInPagesDialog import FindFilesAndImagesNotLinkedInPagesDialog
 from Interface.Dialogs.FindPagesWithMissingFilesAndImagesDialog import FindPagesWithMissingFilesAndImagesDialog
 from Interface.Dialogs.SetFontOverrideDialog import SetFontOverrideDialog
+from Interface.Dialogs.UpdateLinksDialog import UpdateLinksDialog
 from Interface.Widgets.NavigationBar import NavigationBar
 from Interface.Widgets.NotebookDisplayWidget import NotebookDisplayWidget
 from Interface.Widgets.SearchWidget import SearchWidget
@@ -1499,16 +1500,8 @@ class MainWindow(QMainWindow, SaveAndOpenMixin):
                     ReplaceQueue.append(ReplaceStrings)
                     ReplaceStrings = (OldLinkData[PageID]["ToolTip"], f"<<LINK UPDATE TOKEN WITH TOOL TIP {str(PageID)}>>", NewLinkData[PageID]["ToolTip"])
                     ReplaceQueue.append(ReplaceStrings)
-        for ReplaceStrings in ReplaceQueue:
-            if Page is None:
-                self.SearchWidgetInst.ReplaceAllInNotebook(SearchText=ReplaceStrings[0], ReplaceText=ReplaceStrings[1], MatchCase=True, DelayTextUpdate=True)
-            else:
-                self.SearchWidgetInst.ReplaceAllInPageAndSubPages(Page, SearchText=ReplaceStrings[0], ReplaceText=ReplaceStrings[1], MatchCase=True)
-        for ReplaceStrings in ReplaceQueue:
-            if Page is None:
-                self.SearchWidgetInst.ReplaceAllInNotebook(SearchText=ReplaceStrings[1], ReplaceText=ReplaceStrings[2], MatchCase=True, DelayTextUpdate=True)
-            else:
-                self.SearchWidgetInst.ReplaceAllInPageAndSubPages(Page, SearchText=ReplaceStrings[1], ReplaceText=ReplaceStrings[2], MatchCase=True)
+        if len(ReplaceQueue) > 0:
+            UpdateLinksDialogInst = UpdateLinksDialog(ReplaceQueue, Page, self)
 
     def UpdateDeletedPageLinks(self, CurrentPage):
         CurrentPageLinkString = f"]({json.dumps(CurrentPage["IndexPath"])})"

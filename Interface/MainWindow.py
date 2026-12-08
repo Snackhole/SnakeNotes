@@ -345,7 +345,7 @@ class MainWindow(QMainWindow, SaveAndOpenMixin):
         self.ToggleReadModeActionsList.append(self.InlineFootnoteStyleAction)
 
         self.InsertLinksAction = QAction(self.InsertLinksIcon, "Insert Link(s)")
-        self.InsertLinksAction.triggered.connect(self.TextWidgetInst.InsertLinks)
+        self.InsertLinksAction.triggered.connect(lambda: self.TextWidgetInst.InsertLinks())
         self.ToggleReadModeActionsList.append(self.InsertLinksAction)
 
         self.AddTitleToolTipsToLinksAction = QAction("Add Title Tool Tips to Links")

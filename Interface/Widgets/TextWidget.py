@@ -492,9 +492,9 @@ class TextWidget(QTextEdit):
     def LineContinuesFootnote(self, Line, PreviousLine):
         return (self.LineStartsFootnote(PreviousLine) or (PreviousLine.startswith("  ") and PreviousLine.strip() != "")) and (Line.startswith("  ") and Line.strip() != "")
 
-    def InsertLinks(self):
+    def InsertLinks(self, MatchExactTitle=False, SearchText=None):
         if not self.ReadMode and self.hasFocus():
-            InsertLinksDialogInst = InsertLinksDialog(self.Notebook, self.MainWindow, self)
+            InsertLinksDialogInst = InsertLinksDialog(self.Notebook, self.MainWindow, self, MatchExactTitle=MatchExactTitle, SearchText=SearchText)
             if InsertLinksDialogInst.InsertAccepted:
                 Cursor = self.textCursor()
                 Cursor.beginEditBlock()
@@ -549,7 +549,8 @@ class TextWidget(QTextEdit):
                 SearchResultsLength = len(SearchResults["ResultsList"])
                 if SearchResultsLength > 0:
                     if SearchResultsLength > 1:
-                        self.MainWindow.DisplayMessageBox("Multiple pages found.  Use the full link dialog to insert a link.", Icon=QMessageBox.Icon.Warning)
+                        self.MainWindow.DisplayMessageBox("Multiple pages found.  Opening full link dialog.", Icon=QMessageBox.Icon.Warning)
+                        self.InsertLinks(MatchExactTitle=True, SearchText=SearchText)
                     else:
                         TopResultIndexPath = SearchResults["ResultsList"][0][1]
                         TopResultTitle = SearchResults["ResultsList"][0][0]

@@ -7,7 +7,7 @@ from Core import MarkdownRenderers
 
 
 class InsertLinksDialog(QDialog):
-    def __init__(self, Notebook, MainWindow, Parent):
+    def __init__(self, Notebook, MainWindow, Parent, MatchExactTitle=False, SearchText=None):
         # Store Parameters
         self.Notebook = Notebook
         self.MainWindow = MainWindow
@@ -117,6 +117,14 @@ class InsertLinksDialog(QDialog):
 
         # Populate Notebook Display
         self.PopulateNotebookDisplay()
+
+        # Update Match Exact Title
+        if MatchExactTitle:
+            self.MatchExactTitleCheckBox.setChecked(True)
+
+        # Update Search Text
+        if SearchText is not None:
+            self.SearchLineEdit.setText(SearchText)
 
         # Execute Dialog
         self.exec()

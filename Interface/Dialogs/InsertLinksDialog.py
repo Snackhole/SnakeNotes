@@ -44,6 +44,10 @@ class InsertLinksDialog(QDialog):
         self.MatchCaseCheckBox = QCheckBox("Match Case")
         self.MatchCaseCheckBox.stateChanged.connect(self.PopulateNotebookDisplay)
 
+        # Match Exact Title Check Box
+        self.MatchExactTitleCheckBox = QCheckBox("Match Exact Title")
+        self.MatchExactTitleCheckBox.stateChanged.connect(self.PopulateNotebookDisplay)
+
         # Notebook Display
         self.NotebookDisplay = NotebookDisplay(self)
         self.NotebookDisplay.setHeaderHidden(True)
@@ -84,6 +88,7 @@ class InsertLinksDialog(QDialog):
         self.SearchLayout = QGridLayout()
         self.SearchLayout.addWidget(self.SearchLineEdit, 0, 0)
         self.SearchLayout.addWidget(self.MatchCaseCheckBox, 0, 1)
+        self.SearchLayout.addWidget(self.MatchExactTitleCheckBox, 0, 2)
         self.Layout.addLayout(self.SearchLayout, 0, 0, 1, 6)
         self.NotebookDisplayLayout = QGridLayout()
         self.NotebookDisplayLayout.addWidget(self.NotebookDisplay, 0, 0)
@@ -143,7 +148,8 @@ class InsertLinksDialog(QDialog):
             self.FillNotebookWidgetItem(self.NotebookDisplay.invisibleRootItem(), self.Notebook.RootPage, IsRootPage=True)
         else:
             MatchCase = self.MatchCaseCheckBox.isChecked()
-            SearchResults = self.Notebook.GetSearchResults(SearchTerm, MatchCase=MatchCase)
+            MatchExactTitle = self.MatchExactTitleCheckBox.isChecked()
+            SearchResults = self.Notebook.GetSearchResults(SearchTerm, MatchCase=MatchCase, ExactTitleOnly=MatchExactTitle)
             self.NotebookDisplay.setRootIsDecorated(False)
             self.FillNotebookWidgetItemFromSearchResults(SearchResults)
 

@@ -1,4 +1,4 @@
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QRegularExpression
 from PyQt6.QtGui import QTextCursor, QTextDocument
 from PyQt6.QtWidgets import QDialog, QGridLayout, QPushButton, QApplication, QLineEdit, QCheckBox, QListWidget, QLabel, QSizePolicy, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QHeaderView
 
@@ -28,6 +28,11 @@ class AdvancedSearchDialog(QDialog):
         self.MatchCaseCheckBox = QCheckBox("Match Case")
         self.MatchCaseCheckBox.stateChanged.connect(self.RehighlightTextWidget)
         self.MatchCaseCheckBox.setSizePolicy(self.InputsSizePolicy)
+
+        # Regex Check Box
+        self.RegexCheckBox = QCheckBox("Regex")
+        self.RegexCheckBox.stateChanged.connect(self.RehighlightTextWidget)
+        self.RegexCheckBox.setSizePolicy(self.InputsSizePolicy)
 
         # Highlight Text Check Box
         self.HighlightCheckBox = QCheckBox("Highlight Text")
@@ -116,7 +121,8 @@ class AdvancedSearchDialog(QDialog):
         self.SearchTextLayout = QGridLayout()
         self.SearchTextLayout.addWidget(self.SearchTextLineEdit, 0, 0)
         self.SearchTextLayout.addWidget(self.MatchCaseCheckBox, 0, 1)
-        self.SearchTextLayout.addWidget(self.HighlightCheckBox, 0, 2)
+        self.SearchTextLayout.addWidget(self.RegexCheckBox, 0, 2)
+        self.SearchTextLayout.addWidget(self.HighlightCheckBox, 0, 3)
         self.SearchTextLayout.setColumnStretch(0, 1)
         self.SearchLayout.addLayout(self.SearchTextLayout, 0, 0, 1, 3)
         self.SearchLayout.addWidget(self.ContentContainsLabel, 1, 0)
@@ -176,10 +182,11 @@ class AdvancedSearchDialog(QDialog):
     def Search(self):
         SearchText = self.SearchTextLineEdit.text()
         MatchCase = self.MatchCaseCheckBox.isChecked()
+        Regex = self.RegexCheckBox.isChecked()
         self.ResultsList.clear()
         if SearchText == "":
             return
-        UnfilteredResults = self.MainWindow.Notebook.GetSearchResults(SearchText, MatchCase=MatchCase)
+        UnfilteredResults = self.MainWindow.Notebook.GetSearchResults(SearchText, MatchCase=MatchCase, Regex=Regex)
         Filters = self.GetFilters()
         FilteredResults = self.MainWindow.Notebook.GetFilteredSearchResults(UnfilteredResults, Filters)
         for Result in FilteredResults["ResultsList"]:
@@ -284,6 +291,9 @@ class AdvancedSearchDialog(QDialog):
     def FindInPage(self):
         SearchText = self.SearchTextLineEdit.text()
         MatchCase = self.MatchCaseCheckBox.isChecked()
+        Regex = self.RegexCheckBox.isChecked()
+        if Regex:
+            SearchText = QRegularExpression(SearchText)
         if MatchCase:
             if not self.MainWindow.TextWidgetInst.find(SearchText, QTextDocument.FindFlag.FindCaseSensitively):
                 self.MainWindow.TextWidgetInst.moveCursor(QTextCursor.MoveOperation.Start)
@@ -313,7 +323,7 @@ class AdvancedSearchDialog(QDialog):
     def ClearSearch(self):
         for LineEdit in [self.SearchTextLineEdit, self.ContentContainsLineEdit, self.ContentDoesNotContainLineEdit, self.ContentStartsWithLineEdit, self.ContentEndsWithLineEdit, self.TitleContainsLineEdit, self.TitleDoesNotContainLineEdit, self.TitleStartsWithLineEdit, self.TitleEndsWithLineEdit]:
             LineEdit.clear()
-        for CheckBox in [self.MatchCaseCheckBox, self.ContentContainsMatchCaseCheckBox, self.ContentDoesNotContainMatchCaseCheckBox, self.ContentStartsWithMatchCaseCheckBox, self.ContentEndsWithMatchCaseCheckBox, self.TitleContainsMatchCaseCheckBox, self.TitleDoesNotContainMatchCaseCheckBox, self.TitleStartsWithMatchCaseCheckBox, self.TitleEndsWithMatchCaseCheckBox]:
+        for CheckBox in [self.MatchCaseCheckBox, self.RegexCheckBox, self.ContentContainsMatchCaseCheckBox, self.ContentDoesNotContainMatchCaseCheckBox, self.ContentStartsWithMatchCaseCheckBox, self.ContentEndsWithMatchCaseCheckBox, self.TitleContainsMatchCaseCheckBox, self.TitleDoesNotContainMatchCaseCheckBox, self.TitleStartsWithMatchCaseCheckBox, self.TitleEndsWithMatchCaseCheckBox]:
             CheckBox.setChecked(False)
         self.WithinPage = None
         self.SearchResultsStatsLabel.setText("No search results.")

@@ -802,11 +802,15 @@ class SyntaxHighlighter(QSyntaxHighlighter):
         if AdvancedSearchDialogInst is not None:
             if AdvancedSearchDialogInst.HighlightCheckBox.isChecked():
                 SearchText = AdvancedSearchDialogInst.SearchTextLineEdit.text()
+                Regex = AdvancedSearchDialogInst.RegexCheckBox.isChecked()
                 if SearchText != "":
                     MatchCase = AdvancedSearchDialogInst.MatchCaseCheckBox.isChecked()
-                    if MatchCase:
-                        TargetIterator = re.finditer(re.escape(SearchText), Text)
-                    else:
-                        TargetIterator = re.finditer(re.escape(SearchText), Text, re.IGNORECASE)
-                    for Target in TargetIterator:
-                        self.setFormat(Target.start(), Target.end() - Target.start(), self.SearchHighlightFormat)
+                    try:
+                        if MatchCase:
+                            TargetIterator = re.finditer((SearchText if Regex else re.escape(SearchText)), Text)
+                        else:
+                            TargetIterator = re.finditer((SearchText if Regex else re.escape(SearchText)), Text, re.IGNORECASE)
+                        for Target in TargetIterator:
+                            self.setFormat(Target.start(), Target.end() - Target.start(), self.SearchHighlightFormat)
+                    except re.PatternError:
+                        pass

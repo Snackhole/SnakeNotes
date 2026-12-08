@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 from Core import Base64Converters
 from SaveAndLoad.JSONSerializer import SerializableMixin
@@ -251,22 +252,39 @@ class Notebook(SerializableMixin):
         for SubPage in Page["SubPages"]:
             self.AddPageToSearchIndex(SubPage)
 
-    def GetSearchResults(self, SearchTermString, MatchCase=False, ExactTitleOnly=False):
-        if not MatchCase:
-            SearchTermString = SearchTermString.casefold()
+    def GetSearchResults(self, SearchTermString, MatchCase=False, ExactTitleOnly=False, Regex=False):
         if not self.SearchIndexUpToDate:
             self.BuildSearchIndex()
+
         ResultsList = []
         TotalHits = 0
         TotalPages = 0
-        for PageData in self.SearchIndex:
-            ExactTitle = (PageData[0].casefold() if not MatchCase else PageData[0]) == SearchTermString
-            TitleHits = (PageData[0].casefold() if not MatchCase else PageData[0]).count(SearchTermString)
-            ContentHits = (PageData[1].casefold() if not MatchCase else PageData[1]).count(SearchTermString)
-            if (ExactTitleOnly and ExactTitle) or (not ExactTitleOnly and (TitleHits > 0 or ContentHits > 0)):
-                ResultsList.append((PageData[0], PageData[2], ExactTitle, TitleHits, ContentHits))
-                TotalHits += TitleHits + ContentHits
-                TotalPages += 1
+
+        if Regex:
+            try:
+                SearchRegex = re.compile(SearchTermString, flags=(0 if MatchCase else re.IGNORECASE))
+                for PageData in self.SearchIndex:
+                    ExactTitle = re.fullmatch(SearchRegex, PageData[0]) is not None
+                    TitleHits = len(re.findall(SearchRegex, PageData[0]))
+                    ContentHits = len(re.findall(SearchRegex, PageData[1]))
+                    if (ExactTitleOnly and ExactTitle) or (not ExactTitleOnly and (TitleHits > 0 or ContentHits > 0)):
+                        ResultsList.append((PageData[0], PageData[2], ExactTitle, TitleHits, ContentHits))
+                        TotalHits += TitleHits + ContentHits
+                        TotalPages += 1
+            except re.PatternError:
+                pass
+        else:
+            if not MatchCase:
+                SearchTermString = SearchTermString.casefold()
+            for PageData in self.SearchIndex:
+                ExactTitle = (PageData[0].casefold() if not MatchCase else PageData[0]) == SearchTermString
+                TitleHits = (PageData[0].casefold() if not MatchCase else PageData[0]).count(SearchTermString)
+                ContentHits = (PageData[1].casefold() if not MatchCase else PageData[1]).count(SearchTermString)
+                if (ExactTitleOnly and ExactTitle) or (not ExactTitleOnly and (TitleHits > 0 or ContentHits > 0)):
+                    ResultsList.append((PageData[0], PageData[2], ExactTitle, TitleHits, ContentHits))
+                    TotalHits += TitleHits + ContentHits
+                    TotalPages += 1
+
         ResultsList = sorted(ResultsList, key=lambda Result: (Result[2], Result[3], Result[4]), reverse=True)
         Results = {"ResultsList": ResultsList, "TotalHits": TotalHits, "TotalPages": TotalPages}
         return Results

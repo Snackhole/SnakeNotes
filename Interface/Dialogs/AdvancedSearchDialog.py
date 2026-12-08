@@ -1,4 +1,5 @@
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor, QTextDocument
 from PyQt6.QtWidgets import QDialog, QGridLayout, QPushButton, QApplication, QLineEdit, QCheckBox, QListWidget, QLabel, QSizePolicy, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QHeaderView
 
 
@@ -89,7 +90,7 @@ class AdvancedSearchDialog(QDialog):
         # Results List
         self.ResultsList = QListWidget()
         self.ResultsList.setMinimumWidth(300)
-        self.ResultsList.itemActivated.connect(self.GoTo)
+        self.ResultsList.itemActivated.connect(self.SearchResultActivated)
 
         # Search Results Stats Label
         self.SearchResultsStatsLabel = QLabel("No search results.")
@@ -100,7 +101,7 @@ class AdvancedSearchDialog(QDialog):
         self.SearchButton.clicked.connect(self.Search)
         self.SearchButton.setDefault(True)
         self.GoToButton = QPushButton("Go To")
-        self.GoToButton.clicked.connect(self.GoTo)
+        self.GoToButton.clicked.connect(self.SearchResultActivated)
         self.CopySearchResultsButton = QPushButton("Copy Search Results")
         self.CopySearchResultsButton.clicked.connect(self.CopySearchResults)
         self.ClearButton = QPushButton("Clear")
@@ -269,12 +270,28 @@ class AdvancedSearchDialog(QDialog):
         self.Search()
         self.RefreshingSearchResults = False
 
+    def SearchResultActivated(self):
+        self.GoTo()
+        self.FindInPage()
+
     def GoTo(self):
         SelectedItems = self.ResultsList.selectedItems()
         if len(SelectedItems) > 0 and not self.RefreshingSearchResults:
             SelectedItem = SelectedItems[0]
             if self.MainWindow.NotebookDisplayWidgetInst.GetCurrentPageIndexPath() != SelectedItem.IndexPath:
                 self.MainWindow.NotebookDisplayWidgetInst.SelectTreeItemFromIndexPath(SelectedItem.IndexPath)
+
+    def FindInPage(self):
+        SearchText = self.SearchTextLineEdit.text()
+        MatchCase = self.MatchCaseCheckBox.isChecked()
+        if MatchCase:
+            if not self.MainWindow.TextWidgetInst.find(SearchText, QTextDocument.FindFlag.FindCaseSensitively):
+                self.MainWindow.TextWidgetInst.moveCursor(QTextCursor.MoveOperation.Start)
+                self.MainWindow.TextWidgetInst.find(SearchText, QTextDocument.FindFlag.FindCaseSensitively)
+        else:
+            if not self.MainWindow.TextWidgetInst.find(SearchText):
+                self.MainWindow.TextWidgetInst.moveCursor(QTextCursor.MoveOperation.Start)
+                self.MainWindow.TextWidgetInst.find(SearchText)
 
     def SelectWithinPage(self):
         GetWithinPageDialog(self.MainWindow.Notebook, self)
